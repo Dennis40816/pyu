@@ -5,7 +5,7 @@
 ## 自訂開發規則
 
 - **評論與文件**：所有 code comment 與 docstring 一律使用英文撰寫，且每個公開的 function、class、module 都必須描述用途並附上簡單範例。
-- **匯入方式**：永遠使用絕對匯入（`from py_proj_template.module import symbol`），不得使用相對匯入。
+- **匯入方式**：永遠使用絕對匯入（`from pyu.module import symbol`），不得使用相對匯入。
 - **語法風格**：善用 Python 的語法糖與現代特性（comprehension、context manager 等）在不影響可讀性下簡化程式。
 - **整潔哲學**：維持 Clean Code 與類 Unix 的簡潔風格，避免不必要的複雜度與冗長流程。
 - **資源管理**：任何需要釋放資源的操作（檔案、鎖、連線等）必須使用 `with` context manager 或等效機制確保自動清理。
@@ -20,7 +20,7 @@
   - 採 `src/` 佈局，核心邏輯放在專案同名套件內。
   - `tests/` 目錄必備，依需要劃分 unit、integration 等子資料夾。
   - `scripts/`、`docs/`、`data/` 等常用資料夾需遵循模板提供的層級。
-  - 公開 API 應由專屬模組（例如 `py_proj_template.api`）或套件 `__init__.py` 封裝，區隔內部實作與外部接口。
+  - 公開 API 應由專屬模組（例如 `pyu.api`）或套件 `__init__.py` 封裝，區隔內部實作與外部接口。
 - **程式風格**
   - 遵循 PEP 8 命名慣例；函式與模組使用 snake_case，類別使用 CamelCase。
   - 以函式為優先，除非確有必要再建立類別。
@@ -50,7 +50,7 @@
 3. 撰寫 `CHANGELOG.md` 條目：所有新變更須新增至下一版本（例如新增 `[1.x.y] - Unreleased`），不得改動已寫入日期的歷史版本(像`[1.0.4] - 2025-10-20` 是已經提交的，不可變更，應該在上面新增新版本才正確)；必要補充請以新版本條目紀錄並視需要更新 `README.md`。
 4. 執行 `uv run python scripts/run_checks.py`，所有檢查與測試需通過。
 5. 建立清楚的提交（例如 `chore: release X.Y.Z`）。
-6. 建立 `vX.Y.Z` 標籤後，執行 `python scripts/release_check.py --tag vX.Y.Z --require-highest` 驗證：模板專案 (`py-proj-template`) 會同時比對 `config/settings.toml`，其他專案則檢查 `pyproject.toml` 與 `src/<pkg>/__init__.py` 的版本。
+6. 建立 `vX.Y.Z` 標籤後，執行 `python scripts/release_check.py --tag vX.Y.Z --require-highest` 驗證：模板專案 (`pyu`) 會同時比對 `config/settings.toml`，其他專案則檢查 `pyproject.toml` 與 `src/<pkg>/__init__.py` 的版本。
 7. 推送程式碼與 `v*` 標籤；GitHub Actions 會透過 `.github/workflows/update-latest.yml` 自動加入 `--update-latest` 檢查，確認最高標籤後更新 `latest`。若要在本地確定最高標籤，可額外加上 `--require-highest`。
 
 遵照以上規定能協助所有新專案維持一致結構、風格與可靠度。若規格更新，請同步調整本文件。

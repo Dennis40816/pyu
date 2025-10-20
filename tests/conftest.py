@@ -1,4 +1,4 @@
-"""Shared fixtures for py_proj_template tests."""
+"""Shared fixtures for pyu tests."""
 
 from __future__ import annotations
 
@@ -28,10 +28,10 @@ def project_root() -> Path:
 def cli_runner(
     project_root: Path,
 ) -> Callable[..., subprocess.CompletedProcess[str]]:
-    """Run the CLI via python -m py_proj_template and capture its output."""
+    """Run the CLI via python -m pyu and capture its output."""
 
     def _run(*args: str) -> subprocess.CompletedProcess[str]:
-        command = [sys.executable, "-m", "py_proj_template", *args]
+        command = [sys.executable, "-m", "pyu", *args]
         return subprocess.run(
             command,
             cwd=project_root,

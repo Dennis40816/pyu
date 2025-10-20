@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Initialize a repo cloned from py_proj_template.
+Initialize a repo cloned from pyu.
 
 Actions:
-  - Rename src/py_proj_template -> src/<new_name>
-  - Replace 'py_proj_template' in text files (skip protected files)
+  - Rename src/pyu -> src/<new_name>
+  - Replace 'pyu' in text files (skip protected files)
   - Update pyproject.toml: project.name and occurrences
   - Initialize versions to 1.0.0:
       * pyproject.toml [project].version = "1.0.0"
@@ -28,7 +28,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "src"
-PKG_OLD = SRC / "py_proj_template"
+PKG_OLD = SRC / "pyu"
 PYPROJECT = ROOT / "pyproject.toml"
 TEXT_EXT = {".py", ".toml", ".md", ".yml", ".yaml", ".txt", ".cfg", ".ini", ".json", ".lock"}
 EXCLUDES = {".git", ".venv", "build", "dist", "__pycache__", ".mypy_cache", ".pytest_cache", ".ruff_cache", ".idea"}
@@ -174,7 +174,7 @@ def replace_py_proj_template(root: Path, new_pkg: str, apply: bool) -> int:
                 lines = s.splitlines(keepends=True)
                 new_lines: list[str] = []
                 for line in lines:
-                    if "git clone" in line and ("py_proj_template" in line or "py-proj-template" in line):
+                    if "git clone" in line and ("pyu" in line or "pyu" in line):
                         new_lines.append(line)
                         continue
                     new_line = replace_many(line, rules)
@@ -227,8 +227,8 @@ def update_pyproject_safe(pyproj: Path, new_name: str, apply: bool):
     s = pyproj.read_text(encoding="utf-8")
     s2 = _update_project_table(s, name=new_name)
     # Also replace occurrences inside file for both variants
-    s2 = s2.replace("py_proj_template", new_name)
-    s2 = s2.replace("py-proj-template", new_name)
+    s2 = s2.replace("pyu", new_name)
+    s2 = s2.replace("pyu", new_name)
     if s2 != s:
         if apply:
             pyproj.write_text(s2, encoding="utf-8")

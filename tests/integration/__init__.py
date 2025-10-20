@@ -1,2 +1,2 @@
-"""Integration tests for py_proj_template."""
+"""Integration tests for pyu."""
 

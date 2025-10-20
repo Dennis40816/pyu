@@ -6,13 +6,13 @@ from subprocess import CompletedProcess
 
 from typing import Callable
 
-from py_proj_template import get_greeting
+from pyu import get_greeting
 
 
 def test_cli_demo(
     cli_runner: Callable[..., CompletedProcess[str]],
 ) -> None:
-    """Run `python -m py_proj_template` and capture its output."""
+    """Run `python -m pyu` and capture its output."""
 
     completed = cli_runner("--name", "Integration")
 

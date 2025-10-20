@@ -10,7 +10,7 @@ Common checks:
 - tag version == pyproject version
 - src/<normalized_name>/__init__.py has __version__ == pyproject version
 - CHANGELOG.md contains '## [<version>]'
-- If template repo (name == 'py-proj-template'): config/settings.toml version == pyproject version
+- If template repo (name == 'pyu'): config/settings.toml version == pyproject version
 
 Extra when updating 'latest':
 - Tag exists
@@ -40,7 +40,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PYPROJECT = ROOT / "pyproject.toml"
 CHANGELOG = ROOT / "CHANGELOG.md"
 SETTINGS = ROOT / "config" / "settings.toml"
-TEMPLATE_REPO_NAME = "py-proj-template"
+TEMPLATE_REPO_NAME = "pyu"
 PEP440_TAG = re.compile(r"^v([0-9][0-9A-Za-z_.+-]*)$")
 
 

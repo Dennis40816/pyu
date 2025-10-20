@@ -1,2 +1,2 @@
-"""Unit tests for py_proj_template."""
+"""Unit tests for pyu."""
 

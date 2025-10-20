@@ -1,13 +1,13 @@
 """Public API surface for the project template.
 
 This module shows how library-layer functionality is re-exported for
-external consumers. Downstream projects can import from py_proj_template
+external consumers. Downstream projects can import from pyu
 without touching the internal core package directly.
 """
 
 from __future__ import annotations
 
-from py_proj_template.core.lib_example import build_greeting
+from pyu.core.lib_example import build_greeting
 
 __all__ = ["get_greeting"]
 

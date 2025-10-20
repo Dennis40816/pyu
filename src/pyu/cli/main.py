@@ -5,8 +5,8 @@ from __future__ import annotations
 import argparse
 from typing import Sequence
 
-from py_proj_template.application import run_demo
-from py_proj_template.core.lib_example import build_greeting
+from pyu.application import run_demo
+from pyu.core.lib_example import build_greeting
 
 
 def build_parser() -> argparse.ArgumentParser:

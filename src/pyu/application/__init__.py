@@ -6,7 +6,7 @@ wrap the public API and expose ready-to-run commands.
 
 from __future__ import annotations
 
-from py_proj_template.application.ap_example import run_demo
+from pyu.application.ap_example import run_demo
 
 __all__ = ["run_demo"]
 
