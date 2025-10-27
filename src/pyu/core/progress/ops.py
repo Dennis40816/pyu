@@ -1,7 +1,7 @@
 """Progress utilities (core layer, sync only for MVP).
 
-Provides simple progress helpers built on top of `tqdm.auto` when
-available; falls back to a minimal in-memory tracker when not.
+Provides progress helpers built on top of `tqdm.auto` with sensible
+defaults for a pleasant CLI display.
 
 APIs:
 - progress(iterable, total=None, desc=None, **kwargs)
@@ -16,37 +16,25 @@ from typing import ContextManager, Iterable, Callable, Iterator, TypeVar
 
 T = TypeVar("T")
 
-try:  # optional dependency
-    from tqdm.auto import tqdm as _tqdm  # type: ignore
-except Exception:  # pragma: no cover - fallback path
-    _tqdm = None  # type: ignore
+from tqdm.auto import tqdm as _tqdm  # type: ignore
 
 
-class _DummyBar:
-    """Minimal progress bar stand-in when tqdm is unavailable.
-
-    Tracks `.n` and `.total`, supports `update(n)` and `close()`.
-    """
-
-    def __init__(self, total: int | None = None, desc: str | None = None) -> None:
-        self.total = total
-        self.n = 0
-        self.desc = desc
-
-    def update(self, n: int = 1) -> None:
-        self.n += n
-
-    def close(self) -> None:  # pragma: no cover - no-op
-        pass
+def _merge_defaults(kwargs: dict) -> dict:
+    defaults = {
+        "dynamic_ncols": True,
+        "smoothing": 0.05,
+        "mininterval": 0.1,
+        "leave": False,
+        # tqdm default bar_format is often fine; keep explicit modern template
+        "bar_format": "{l_bar}{bar}| {n_fmt}/{total_fmt} [{elapsed}<{remaining}, {rate_fmt}{postfix}]",
+        # Never force-disable by default; let tqdm.auto detect environment
+    }
+    merged = defaults | kwargs
+    return merged
 
 
 def _make_bar(total: int | None, desc: str | None, **kwargs):
-    if _tqdm is None:
-        return _DummyBar(total=total, desc=desc)
-    # Default to disabling in non-interactive contexts unless explicitly set
-    if "disable" not in kwargs:
-        kwargs["disable"] = False
-    return _tqdm(total=total, desc=desc, **kwargs)
+    return _tqdm(total=total, desc=desc, **_merge_defaults(kwargs))
 
 
 def progress(iterable: Iterable[T], total: int | None = None, desc: str | None = None, **kwargs) -> Iterable[T]:
@@ -56,19 +44,7 @@ def progress(iterable: Iterable[T], total: int | None = None, desc: str | None =
     the progress bar. Closes the bar on completion.
     """
 
-    if _tqdm is None:
-        # Fallback: just yield items (no output), honor total via dummy bar
-        bar = _DummyBar(total=total, desc=desc)
-
-        def _gen() -> Iterator[T]:
-            for item in iterable:
-                bar.update(1)
-                yield item
-            bar.close()
-
-        return _gen()
-
-    bar = _tqdm(iterable, total=total, desc=desc, **({"disable": False} | kwargs))
+    bar = _tqdm(iterable, total=total, desc=desc, **_merge_defaults(kwargs))
     return bar  # tqdm itself is an iterator
 
 
@@ -103,4 +79,3 @@ def progress_wrap(desc: str | None = None, total: int | None = None) -> Callable
         return _wrapped
 
     return _decorator
-
