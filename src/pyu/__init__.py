@@ -31,6 +31,11 @@ from pyu.api.logging_api import (
     error,
     critical,
 )
+from pyu.api.progress_api import (
+    progress,
+    track,
+    progress_wrap,
+)
 
 __all__ = [
     "get_greeting",
@@ -56,6 +61,10 @@ __all__ = [
     "warning",
     "error",
     "critical",
+    # progress utilities (sync)
+    "progress",
+    "track",
+    "progress_wrap",
 ]
 
 __version__ = "1.0.0"

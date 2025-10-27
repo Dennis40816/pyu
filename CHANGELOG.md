@@ -13,6 +13,12 @@
 - Logging module: `LoggerManager` with default minimal format, file/rotating handler support, and thin wrappers (`debug/info/warning/error/critical`) with correct stacklevel.
 - Public logging API via `pyu.api.logging_api` and top-level re-exports; default logger auto-configured on `pyu` import.
 - Unit tests for logging (`tests/unit/test_logging.py`).
+- Progress (sync) utilities under `pyu.core.progress` with public API re-exports:
+  - `progress(iterable, total=None, desc=None, **kwargs)`
+  - `track(total, desc=None, **kwargs)` (context manager yielding bar with `update(n)`)
+  - `progress_wrap(desc=None, total=None)` (decorator for generators)
+  - Fallback to a minimal in-memory bar when `tqdm` is not available.
+- Unit tests for progress (`tests/unit/test_progress.py`).
 
 ### Changed
 - Test harness: ensure `src` is importable and fix `project_root` in `tests/conftest.py` so `pytest -q` works from the repository root and `python -m pyu` resolves during integration tests.
