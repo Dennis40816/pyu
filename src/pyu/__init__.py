@@ -20,6 +20,17 @@ from pyu.api.fs_api import (
     temp_dir,
     temp_file,
 )
+from pyu.api.logging_api import (
+    configure_logger,
+    set_log_format,
+    add_file_handler,
+    get_logger,
+    debug,
+    info,
+    warning,
+    error,
+    critical,
+)
 
 __all__ = [
     "get_greeting",
@@ -35,6 +46,19 @@ __all__ = [
     "clear_dir",
     "temp_dir",
     "temp_file",
+    # logging utilities
+    "configure_logger",
+    "set_log_format",
+    "add_file_handler",
+    "get_logger",
+    "debug",
+    "info",
+    "warning",
+    "error",
+    "critical",
 ]
 
 __version__ = "1.0.0"
+
+# Initialize default logger on import with minimal format.
+configure_logger()
