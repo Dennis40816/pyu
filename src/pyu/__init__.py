@@ -40,6 +40,11 @@ from pyu.api.signals_api import (
     SignalContext,
     AsyncSignalContext,
 )
+from pyu.api.sysenv_api import (
+    working_directory,
+    temporary_env,
+    sys_path_append,
+)
 
 __all__ = [
     "get_greeting",
@@ -72,6 +77,10 @@ __all__ = [
     # signals
     "SignalContext",
     "AsyncSignalContext",
+    # sysenv
+    "working_directory",
+    "temporary_env",
+    "sys_path_append",
 ]
 
 __version__ = "1.0.0"
