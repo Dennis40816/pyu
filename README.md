@@ -164,6 +164,8 @@ SysEnv/IO/Concurrency（規劃中）：
 ```bash
 uv venv
 uv pip install --editable .
+uv sync              # 安裝必要依賴（含 tqdm）與鎖定版本
+uv sync --extra dev  # 安裝開發工具（pytest/black/ruff），可選
 ```
 
 執行 CLI（demo）：
@@ -176,6 +178,9 @@ uv run python -m pyu --name Alice
 pytest -q
 ```
 備註：tests/conftest.py 已確保 `src` 可被匯入，直接在 repo 根即可執行測試。
+
+依賴：
+- 進度模組正式依賴 tqdm，已於 pyproject.toml 中宣告；請執行 `uv sync` 以安裝。
 
 —
 
