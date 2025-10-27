@@ -22,3 +22,4 @@
 
 ### Changed
 - Test harness: ensure `src` is importable and fix `project_root` in `tests/conftest.py` so `pytest -q` works from the repository root and `python -m pyu` resolves during integration tests.
+- README: major rewrite with comprehensive 0/1/2 chapters, usage examples for Logging/Progress/FS, quickstart and testing instructions, and up-to-date structure.
