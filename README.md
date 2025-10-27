@@ -182,6 +182,71 @@ pytest -q
 依賴：
 - 進度模組正式依賴 tqdm，已於 pyproject.toml 中宣告；請執行 `uv sync` 以安裝。
 
+典型使用片段：
+
+```python
+# comments are in English (as required)
+
+# SysEnv: working directory and environment
+from pyu import working_directory, temporary_env, sys_path_append
+from pathlib import Path
+
+here = Path.cwd()
+with working_directory("data/raw"):
+    assert Path.cwd().name == "raw"
+assert Path.cwd() == here
+
+with temporary_env({"APP_MODE": "DEV"}):
+    import os
+    assert os.environ["APP_MODE"] == "DEV"
+
+with sys_path_append("src"):
+    import importlib
+    # src/ becomes importable within this block
+
+# IO: atomic file and HTTP helpers
+from pyu import write_text_atomic, read_text, write_json_atomic, read_json
+from pyu import http_get, http_download, temp_dir
+
+with temp_dir() as d:
+    p = Path(d) / "config.json"
+    write_json_atomic(p, {"ok": True})
+    assert read_json(p)["ok"] is True
+
+data = http_get("https://example.com", timeout=2.0)
+with temp_dir() as d:
+    out = http_download("https://example.com/x.bin", Path(d) / "x.bin")
+    assert out.exists()
+
+# Concurrency: retry, timeouts, and limited gather
+from pyu import RetryPolicy, retry, retry_call, async_timeout, gather_limited
+import asyncio
+
+calls = {"n": 0}
+
+@retry(RetryPolicy(max_attempts=3, backoff=0.1, jitter=0.0, retry_on=(ValueError,)))
+def sometimes_fails() -> str:
+    calls["n"] += 1
+    if calls["n"] < 2:
+        raise ValueError("boom")
+    return "ok"
+
+assert sometimes_fails() == "ok"
+
+async def demo_async():
+    async with async_timeout(0.05):
+        await asyncio.sleep(0.01)
+
+    async def work(i: int) -> int:
+        await asyncio.sleep(0.01)
+        return i
+
+    results = await gather_limited((work(i) for i in range(3)), limit=2)
+    assert results == [0, 1, 2]
+
+asyncio.run(demo_async())
+```
+
 —
 
 # 5 章｜版本與路線圖
