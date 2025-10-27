@@ -36,6 +36,10 @@ from pyu.api.progress_api import (
     track,
     progress_wrap,
 )
+from pyu.api.signals_api import (
+    SignalContext,
+    AsyncSignalContext,
+)
 
 __all__ = [
     "get_greeting",
@@ -65,6 +69,9 @@ __all__ = [
     "progress",
     "track",
     "progress_wrap",
+    # signals
+    "SignalContext",
+    "AsyncSignalContext",
 ]
 
 __version__ = "1.0.0"
