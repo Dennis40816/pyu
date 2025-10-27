@@ -19,6 +19,11 @@
   - `progress_wrap(desc=None, total=None)` (decorator for generators)
   - Fallback to a minimal in-memory bar when `tqdm` is not available.
 - Unit tests for progress (`tests/unit/test_progress.py`).
+- Signals utilities under `pyu.core.signals`:
+  - `SignalContext`: raises `KeyboardInterrupt` on SIGINT; nestable and restores previous handler
+  - `AsyncSignalContext`: cancels current task on SIGINT; uses loop signal handlers when available and falls back on Windows
+- Public signals API via `pyu.api.signals_api` and top-level re-exports.
+- Unit tests for signals (`tests/unit/test_signals.py`).
 
 ### Changed
 - Test harness: ensure `src` is importable and fix `project_root` in `tests/conftest.py` so `pytest -q` works from the repository root and `python -m pyu` resolves during integration tests.
