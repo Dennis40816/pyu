@@ -1,124 +1,192 @@
-# Python Project Template
+# pyu
 
-## Intro
+可用、簡潔、分層清晰的 Python 工具庫骨架。此專案聚焦四大核心能力：Logging、Progress、Signals、System Facilities（FS/SysEnv/IO/Concurrency），並以 api 層統一對外。
 
-這個模板提供一套可快速擴充的專案骨架，所有實作僅以最小範例示範模組之間的串接方式。主要結構與職責如下：
+本 README 按 0–5 章節提供最詳細的可覆現說明，第一次接觸也能直接上手。
+
+—
+
+# 0 章｜通用要求（一次看懂）
+
+- 語言與風格
+  - 命名：snake_case（class 依 PEP8 用 CamelCase）；絕對匯入，嚴禁相對匯入（..）。
+  - 風格：Linux 簡潔哲學（能小就小、各做一件事）；Windows 先可用。
+  - 註解：在 code 區塊中一律使用英文註解。
+  - 格式化：black；型別標註遵循 Python 3.12+。
+- 工具與版本
+  - 最低 Python 版本：3.12。
+  - 套件管理與跨專案引用：以 uv 統一（或等效流程）。
+  - 版本：自 1.0.0 起版（pyproject.toml 與 pyu/__init__.py 同步）。
+- 日誌（logger）
+  - 預設格式：[%(levelname)s] (%(funcName)s): %(message)s。
+  - 所有 function 應埋入 pyu 的 logger；避免重複 handlers；集中管理於 pyu.core.logging。
+- 進度條
+  - 長任務必提供進度提示；支援 sync/async、巢狀；可與 Signals 協作。
+- Signals（Ctrl+C）
+  - 提供可巢狀的 SignalContext / AsyncSignalContext；收到中斷能即時退出並釋放資源。
+- 系統操作與 I/O
+  - 路徑一律用 Path；交易式檔案流程採 暫存 → Path.replace() 原子換檔。
+  - 任何 I/O 預設允許 timeout，與 retry 分離。
+  - 任何暫時性的工作目錄/環境變數/sys.path 變更，務必用 context manager 封裝。
+- API 與分層
+  - 低層在 src/pyu/core/...；對外穩定面由 src/pyu/api/... 統一 re-export；pyu/__init__.py 只做薄 re-export 與預設 logger 啟動。
+  - 高層（application/services）不可反向依賴核心（core）。
+- 文件與測試
+  - README.md、docs/ 以 Markdown；保留 tests/unit 與 tests/integration 骨架。
+
+—
+
+# 1 章｜專案架構與分層說明
+
+主要目錄（節錄）：
 
 ```
 .
-├── README.md                 # 專案說明與操作指引
-├── ai_requirements.md        # 規範文件（可放本專案的需求或規則）
-├── CHANGELOG.md              # 版本變更紀錄
-├── CONTRIBUTING.md           # 貢獻指南
-├── config/                   # 設定檔及 logging 相關範本
-├── data/
-│   ├── raw/                  # 原始資料（含 .gitkeep）
-│   └── processed/            # 處理後資料（含 .gitkeep）
-├── docs/                     # 文件、架構描述與 ADR 範本
-├── scripts/                  # 補助腳本（如 run_checks.py）
-├── spec/                     # 需求或規格文件來源
-├── src/
-│   └── pyu/
-│       ├── __init__.py       # 專案對外公開 API（轉出 get_greeting 範例）
-│       ├── __main__.py       # `python -m pyu` 入口
-│       ├── api/              # 對外公開的 API 層（示範 get_greeting）
-│       ├── application/      # 應用層範例（demo 工作流程）
-│       ├── cli/              # CLI 參考實作，串接核心與應用層
-│       ├── core/             # 核心函式庫層（lib_example 展示可重用模組）
-│       ├── config/           # 給程式碼使用的設定套件入口
-│       ├── domain/           # 網域邏輯放置處
-│       ├── infra/            # 外部資源或基礎建設介面
-│       ├── services/         # 服務層或 use-case
-│       └── utils/            # 共用工具
-└── tests/                    # 測試骨架（unit/integration 子資料夾）
+├─config/
+├─data/
+│  ├─raw/
+│  └─processed/
+├─docs/
+├─scripts/
+│  ├─run_checks.py
+│  └─git_hook/
+├─spec/
+├─src/
+│  └─pyu/
+│     ├─__main__.py
+│     ├─__init__.py
+│     ├─api/
+│     ├─application/
+│     │  └─ap_example/
+│     ├─cli/
+│     ├─config/
+│     ├─core/
+│     │  ├─fs/
+│     │  ├─logging/
+│     │  ├─progress/
+│     │  └─lib_example/
+│     ├─infra/
+│     ├─services/
+│     └─utils/
+└─tests/
+   ├─unit/
+   └─integration/
 ```
 
-## Quick Start
-1. **取得模板並執行初始化腳本**
-   ```bash
-   git clone git@github.com:Dennis40816/py_proj_template.git my_project
-   cd my_project
-   python scripts/repo_init.py --new-name my_project --origin <your_repo_ssh_url> --apply
-   ```
+分層與依賴準則
+- core：最低層、最穩定能力集合。任何上層可依賴 core；core 不依賴 application/services/infra。
+- api：唯一對外穩定入口。只 re-export core 的 symbols，不寫業務邏輯。
+- infra：與系統交互的底層封裝（檔案鎖、快取）。可依賴 core；上層可依賴 infra。
+- services：以 core + infra 組合成服務單元。
+- application：應用流程（pipeline、orchestration）。可依賴 services/infra/core。
+- cli：命令列入口與 demo。每支子命令封裝為單例 class，由 CLIManager 掛載。
+- utils：零星輕量工具。可視穩定性上移至 core。
 
-   - `repo_init.py` 會自動改名 `src/pyu/`、全域替換識別字，並將 `project.name` 與版本初始化為 `1.0.0`。
-   - 腳本也會將遠端 `origin` 重新命名為 `upstream`，並依 `--origin` 參數幫你加回新的 `origin`；若想先檢查輸出，可省略 `--apply` 做乾跑。
-   - 初始流程會建立 `template` 分支並安裝 pre-push hook；若不需要建立 `.venv`，可以加上 `--no-uv`。
-   - 後續同步模板時，仍在 `template` 分支 `git pull upstream main`，再切回 `main` 做合併。
+—
 
-2. **啟動環境並執行 CLI 範例**
-   - 建議使用 `uv` 建立虛擬環境並以 editable 模式安裝：
-     ```bash
-     uv venv
-     uv pip install --editable .
-     ```
-   - 使用 `uv` 執行 CLI 範例：
-     ```bash
-     uv run python -m pyu --name Alice
-     ```
-   - 或者直接啟用虛擬環境後以 Python 執行：
-     ```bash
-     source .venv/bin/activate  # Windows 使用 .venv\Scripts\activate
-     python -m pyu --name Alice
-     ```
+# 2 章｜pyu 四大核心模組（目標 / Features / 設計理念 / API）
 
-3. **安裝與同步依賴**
-   - 將依賴寫入 `pyproject.toml` 後，執行：
-     ```bash
-     uv sync
-     ```
-     `uv` 會根據 `pyproject.toml` 自動解析、安裝並鎖定所有套件。
-   - 若要新增依賴，可使用 `uv add <package>`，之後再次 `uv sync` 讓環境保持一致。
-4. **清理或改寫範例測試**
-   - 本模板提供的 `tests/unit/test_api.py` 與 `tests/integration/test_cli.py` 只是示範，若未保留範例程式碼請記得刪除或改寫，避免日後測試失敗。
-   - 若新增新的測試邏輯，也請同步更新 `tests/conftest.py` 的 fixture。
+對外均由 src/pyu/api/ 匯出，並在 pyu/__init__.py 做少量 re-export 與預設 logger 啟動。
 
-5. **調整 AI-REQUIREMENT.md**
-   - 專案開發前，檢視 `AI-REQUIREMENT.md` 是否符合需求；若需要調整請在模板更新後同步帶回。
-6. **記錄模板版號**
-   - `config/settings.toml` 中的 `template.version` 標記目前使用的模板標籤，當你從模板合併新變更時務必更新此欄位。
+## 2.1 Logging（核心模組 #1）
 
-## Usage
+- 目標：一致、極簡、可擴充；開箱即用；集中管理 handler。
+- 主要 Features：
+  - 函式門面 + 單例管理（LoggerManager）。
+  - 格式切換：set_log_format；可擴充 JSON/preset。
+  - 處理器管理：add_file_handler(path, rotate=...)；避免重複掛載；集中關閉。
+  - 呼叫端追蹤：stacklevel=… 使 %(funcName)s 指向呼叫者。
+- 設計理念：極簡預設、集中生命週期、對外以函式介面。
+- API（api/logging_api.py）：
+  - configure_logger(level=INFO, fmt=None) -> Logger
+  - set_log_format(fmt)
+  - add_file_handler(path, rotate=False, ...)
+  - get_logger() -> Logger
+  - debug/info/warning/error/critical(msg, ...)
 
-### Run Checks
+使用片段：
+```python
+from pyu import info, set_log_format
+info("start step A")  # [INFO] (<module>): start step A
+set_log_format("[%(asctime)s] [%(levelname)s] (%(funcName)s): %(message)s")
+```
 
-`scripts/run_checks.py` 用來統一執行格式化、靜態檢查與測試：
+## 2.2 Progress（核心模組 #2，已提供 sync 版）
 
-- 執行所有任務  
-  ```bash
-  uv run python scripts/run_checks.py
-  # 或者
-  python scripts/run_checks.py
-  ```
-- 僅執行特定任務（可選 `format`、`lint`、`test`）  
-  ```bash
-  python scripts/run_checks.py lint test
-  ```
-- 查看可用任務清單  
-  ```bash
-  python scripts/run_checks.py --list
-  ```
+- 目標：長任務明確進度；sync/async 對等（MVP 先 sync）；可巢狀；與 Signals 協作。
+- 表面：
+  - progress(iterable, ...)
+  - track(total, ...)
+  - progress_wrap(desc=None, total=None)
+- 設計：一致體驗、無侵入、最少依賴（tqdm.auto；缺席時 fallback）。
+使用片段：
+```python
+from pyu import progress, track
+for x in progress(range(3), desc="work"):
+    ...
+with track(total=2, desc="steps") as p:
+    p.update(1); p.update(1)
+```
 
-腳本會自動偵測 `uv` 是否存在，若有則改用 `uv run` 以確保在一致的環境中執行；否則退回到 `python -m <tool>` 的方式。
+## 2.3 Signals（核心模組 #3，規劃中）
 
-### Manage Tags
+- 目標：可巢狀、可預測的 SIGINT；即時拋出、確保還原；async 友好。
+- API（規劃）：
+  - class SignalContext: __enter__/__exit__
+  - class AsyncSignalContext: __aenter__/__aexit__
 
-- 在建立 `vX.Y.Z` 標籤前，可透過以下指令再次確認檢查項目：
-  ```bash
-  python scripts/release_check.py --tag vX.Y.Z --require-highest
-  ```
-  `--require-highest` 會同步抓取遠端 `v*` 標籤並確認當前標籤是最高版本。
-- 推送 `v*` 標籤後，GitHub Actions 會自動觸發 `.github/workflows/update-latest.yml`，流程會：
-  1. 執行 `python scripts/release_check.py --tag "$GITHUB_REF_NAME" --update-latest`，重新檢查並鎖定最新標籤。
-  2. 檢查通過後更新 `latest` 指向該次發布的 commit。
-  3. 忽略 `latest` 標籤本身，避免重複觸發，因此僅需推送版本標籤。
+## 2.4 System Facilities（核心模組 #4，部分已完成）
 
-此流程確保所有專案一致維護最新標籤。
-## NOTICE
+FS（已提供）：
+- join_path/ensure_dir/resolve/find_files
+- atomic_write/atomic_replace/atomic_copy（全有或全無）
+- clear_dir（清空資料夾但保留目錄）
+- temp_dir/temp_file（context，自動清理）
 
-- 以此模板為基底建立的新專案，請保留一個專用的 `template` 分支。當模板更新時，先在該分支上 `git pull` 最新變更，再透過合併 (`merge`) 將更新帶回主線，避免 rebase 造成不必要的衝突。
+SysEnv/IO/Concurrency（規劃中）：
+- SysEnv：working_directory/temporary_env/sys_path_append。
+- IO：read/write_text/json（atomic）、http_get/http_download（先 stdlib）。
+- Concurrency：RetryPolicy/@retry、timeout/async_timeout、gather_limited、shielded。
 
-## Note
+—
 
-- 程式碼使用絕對匯入（例如 `from pyu.api import ...`）。本地開發時請先執行 `uv pip install --editable .` 或設定 `PYTHONPATH=src` 後再啟動腳本，否則會出現 `ModuleNotFoundError`。若透過 `uv add git+...` 在其他專案中安裝此套件，`uv` 會自動處理匯入路徑，因此不需額外設定。
+# 3 章｜API 匯出與初始化
 
+- src/pyu/api/：分領域 API（logging_api.py、progress_api.py、fs_api.py 等）re-export core。
+- pyu/__init__.py：薄 re-export（常用介面直接 from pyu import ...），並在 import 時 configure_logger() 啟動預設日誌。
+- 單例原則：LoggerManager（logging）與 CLIManager 為單例；其它功能以單例 class 管理。
+
+—
+
+# 4 章｜快速上手與測試
+
+安裝（推薦 editable）：
+```bash
+uv venv
+uv pip install --editable .
+```
+
+執行 CLI（demo）：
+```bash
+uv run python -m pyu --name Alice
+```
+
+執行測試（專案根目錄）：
+```bash
+pytest -q
+```
+備註：tests/conftest.py 已確保 `src` 可被匯入，直接在 repo 根即可執行測試。
+
+—
+
+# 5 章｜版本與路線圖
+
+- 版本：1.0.0（pyproject.toml、pyu/__init__.py 同步）。
+- v1（MVP）：Logging、Progress（sync）、FS 完整可用；Signals 與其餘 System Facilities 規劃中。
+- v1.1：可選 extras（aiohttp/aiofiles）、structured logging（JSON）預設 preset、更多 CLI demo 與應用範例。
+
+—
+
+附註
+- AI-REQUIREMENT.md 提供 AI 協作者的共識規範。
+- scripts/run_checks.py 可執行 format/lint/test，或直接 pytest -q 即可。
