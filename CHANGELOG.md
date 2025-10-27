@@ -44,3 +44,4 @@
 - README: major rewrite with comprehensive 0/1/2 chapters, usage examples for Logging/Progress/FS, quickstart and testing instructions, and up-to-date structure.
 - Progress: require `tqdm` and apply prettier defaults (dynamic_ncols, smoothing, mininterval, custom bar format, leave=False) for improved CLI rendering.
 - Dependencies: add `tqdm` as a required dependency; add `dev` extras (pytest/black/ruff) for local tooling.
+- README: add usage snippets for SysEnv, IO (file+http), and Concurrency.
