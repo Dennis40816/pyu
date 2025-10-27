@@ -1,6 +1,6 @@
 # Changelog
 
-## [1.0.0] - Unreleased
+## [1.0.0] - 2025-10-27
 
 ### Added
 - Core FS utilities under `pyu.core.fs` (implementation in `core/fs/ops.py`, re-export via `core/fs/__init__.py`):
